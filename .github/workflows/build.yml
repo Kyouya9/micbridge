@@ -1,0 +1,21 @@
+name: Build exe
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install soundcard numpy pyinstaller
+      - run: pyinstaller --onefile --noconsole --name MicBridge micbridge.py
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with: { files: dist/MicBridge.exe }
+      - uses: actions/upload-artifact@v4
+        with: { name: MicBridge, path: dist/MicBridge.exe }
